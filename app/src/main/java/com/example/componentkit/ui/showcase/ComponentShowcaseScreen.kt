@@ -13,6 +13,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.example.componentkit.ui.components.KitButton
 import com.example.componentkit.ui.components.KitButtonStyle
 import com.example.componentkit.ui.components.KitCard
+import com.example.componentkit.ui.components.KitRatingBar
 import com.example.componentkit.ui.components.KitTextField
 import com.example.componentkit.ui.components.Status
 import com.example.componentkit.ui.components.StatusChip
@@ -35,6 +37,7 @@ fun ComponentShowcaseScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf(false) }
     var status by rememberSaveable { mutableStateOf(Status.Pending) }
+    var rating by rememberSaveable { mutableIntStateOf(3) }
     val dynamicSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     Scaffold(modifier = modifier) { padding ->
@@ -60,6 +63,16 @@ fun ComponentShowcaseScreen(
                 label = "Your name",
                 errorMessage = if (name.length > 20) "Maximum 20 characters" else null
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("Rating:", style = MaterialTheme.typography.bodyLarge)
+                KitRatingBar(
+                    rating = rating,
+                    onRatingChange = { rating = it }
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 KitButton(
                     "Next status",
@@ -69,7 +82,10 @@ fun ComponentShowcaseScreen(
                 )
                 KitButton(
                     "Reset",
-                    onClick = { status = Status.Pending },
+                    onClick = {
+                        status = Status.Pending
+                        rating = 3
+                    },
                     style = KitButtonStyle.Outlined
                 )
             }
@@ -80,7 +96,7 @@ fun ComponentShowcaseScreen(
                 onExpandedChange = { expanded = it },
                 trailing = { StatusChip(status) }
             ) {
-                Text("Hello, ${name.ifBlank { "student" }}! This card reads only from MaterialTheme.")
+                Text("Hello, ${name.ifBlank { "student" }}! Rating: $rating/5 stars.")
             }
         }
     }
